@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemechu B. Teferi — Volcanologist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ash: #1a1714;
+    --obsidian: #0e0c0b;
+    --magma: #c8440a;
+    --lava: #e8621a;
+    --ember: #f5a23a;
+    --pumice: #d4cec6;
+    --smoke: #8c8278;
+    --cinder: #2e2a26;
+    --hot: #ff6b35;
+    --cream: #f2ede6;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--obsidian);
+    color: var(--pumice);
+    font-family: 'Archivo', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 4rem;
+    border-bottom: 1px solid rgba(200,68,10,0.15);
+    background: rgba(14,12,11,0.88);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: var(--magma);
+    text-transform: uppercase;
+  }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 2.5rem;
+  }
+
+  nav a {
+    text-decoration: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--smoke);
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--ember); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 70% 60%, rgba(200,68,10,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 50% at 30% 80%, rgba(232,98,26,0.08) 0%, transparent 60%),
+      linear-gradient(160deg, #0e0c0b 40%, #1a1008 100%);
+  }
+
+  /* Lava crack lines */
+  .hero-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(35deg, transparent 49.5%, rgba(200,68,10,0.12) 49.5%, rgba(200,68,10,0.12) 50.5%, transparent 50.5%),
+      linear-gradient(125deg, transparent 62%, rgba(232,98,26,0.07) 62%, rgba(232,98,26,0.07) 62.5%, transparent 62.5%),
+      linear-gradient(75deg, transparent 30%, rgba(200,68,10,0.05) 30%, rgba(200,68,10,0.05) 30.4%, transparent 30.4%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 8rem 4rem 6rem;
+  }
+
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--magma);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 5vw, 5.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: var(--cream);
+    margin-bottom: 0.2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s forwards;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--lava);
+  }
+
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1rem, 1.8vw, 1.3rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--smoke);
+    margin: 1.5rem 0 2.5rem;
+    max-width: 480px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.7s forwards;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.9s forwards;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid;
+    transition: all 0.25s;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: var(--magma);
+    border-color: var(--magma);
+    color: var(--cream);
+  }
+  .btn-primary:hover {
+    background: var(--lava);
+    border-color: var(--lava);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(200,68,10,0.35);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: rgba(200,68,10,0.4);
+    color: var(--smoke);
+  }
+  .btn-ghost:hover {
+    border-color: var(--ember);
+    color: var(--ember);
+    transform: translateY(-2px);
+  }
+
+  .hero-visual {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8rem 4rem 6rem;
+  }
+
+  .volcano-svg {
+    width: min(380px, 90%);
+    opacity: 0;
+    animation: fadeIn 1.2s 0.6s forwards;
+    filter: drop-shadow(0 0 40px rgba(200,68,10,0.3));
+  }
+
+  /* ── SECTION BASE ── */
+  section {
+    padding: 7rem 4rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--magma);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    max-width: 60px;
+    height: 1px;
+    background: var(--magma);
+    opacity: 0.4;
+  }
+
+  h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 3.5vw, 3.2rem);
+    font-weight: 300;
+    color: var(--cream);
+    margin-bottom: 3rem;
+    line-height: 1.15;
+  }
+
+  /* ── ABOUT ── */
+  #about {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 6rem;
+    align-items: start;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 7rem 4rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .about-left { position: sticky; top: 6rem; }
+
+  .about-text p {
+    color: var(--smoke);
+    margin-bottom: 1.25rem;
+    font-size: 0.95rem;
+  }
+  .about-text p:first-child {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.35rem;
+    color: var(--pumice);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .location-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--smoke);
+    margin-top: 2rem;
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 0.5rem 1rem;
+  }
+  .location-tag span { color: var(--magma); }
+
+  /* ── RESEARCH ── */
+  #research {
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .research-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5px;
+    background: rgba(200,68,10,0.08);
+    border: 1px solid rgba(200,68,10,0.08);
+  }
+
+  .research-card {
+    background: var(--obsidian);
+    padding: 2.5rem;
+    position: relative;
+    transition: background 0.3s;
+    overflow: hidden;
+  }
+  .research-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--magma), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+  }
+  .research-card:hover::before { transform: scaleX(1); }
+  .research-card:hover { background: var(--cinder); }
+
+  .card-icon {
+    font-size: 1.8rem;
+    margin-bottom: 1.25rem;
+    display: block;
+  }
+
+  .research-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: var(--cream);
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .research-card p {
+    font-size: 0.85rem;
+    color: var(--smoke);
+    line-height: 1.65;
+  }
+
+  /* ── FIELDWORK ── */
+  #fieldwork {
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .field-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 2rem;
+    margin-top: 0.5rem;
+  }
+
+  .field-item {
+    border-left: 2px solid rgba(200,68,10,0.3);
+    padding-left: 1.5rem;
+    transition: border-color 0.3s;
+  }
+  .field-item:hover { border-color: var(--magma); }
+
+  .field-item h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    color: var(--cream);
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+  }
+  .field-item p {
+    font-size: 0.82rem;
+    color: var(--smoke);
+    line-height: 1.6;
+  }
+
+  /* ── PUBLICATIONS ── */
+  #publications {
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .pub-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .pub-item {
+    padding: 2rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2rem;
+    align-items: start;
+    transition: padding-left 0.3s;
+  }
+  .pub-item:hover { padding-left: 0.75rem; }
+  .pub-item:first-child { border-top: 1px solid rgba(255,255,255,0.06); }
+
+  .pub-year {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--magma);
+    letter-spacing: 0.08em;
+    padding-top: 0.2rem;
+    min-width: 42px;
+  }
+
+  .pub-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    color: var(--cream);
+    font-weight: 400;
+    line-height: 1.4;
+    margin-bottom: 0.4rem;
+  }
+
+  .pub-meta {
+    font-size: 0.78rem;
+    color: var(--smoke);
+    font-style: italic;
+  }
+  .pub-journal {
+    color: var(--ember);
+    font-style: normal;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── TEACHING & AWARDS ── */
+  #extra {
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 7rem 4rem;
+  }
+
+  .award-item {
+    padding: 1.5rem;
+    background: var(--cinder);
+    border: 1px solid rgba(255,255,255,0.05);
+    margin-bottom: 1rem;
+  }
+  .award-item h4 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: var(--cream);
+    font-weight: 400;
+    margin-bottom: 0.25rem;
+  }
+  .award-item p {
+    font-size: 0.78rem;
+    color: var(--smoke);
+  }
+  .award-amount {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--ember);
+    letter-spacing: 0.08em;
+  }
+
+  .skills-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid rgba(200,68,10,0.3);
+    color: var(--smoke);
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .tag:hover {
+    border-color: var(--magma);
+    color: var(--ember);
+    background: rgba(200,68,10,0.08);
+  }
+
+  /* ── CONTACT ── */
+  #contact {
+    border-top: 1px solid rgba(255,255,255,0.05);
+    text-align: center;
+    padding: 8rem 4rem;
+    position: relative;
+    overflow: hidden;
+    max-width: 100%;
+  }
+
+  #contact::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 100%, rgba(200,68,10,0.12) 0%, transparent 70%);
+  }
+
+  #contact > * { position: relative; z-index: 1; }
+
+  .contact-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    font-weight: 300;
+    color: var(--cream);
+    margin-bottom: 1rem;
+    line-height: 1.1;
+  }
+  .contact-title em { color: var(--lava); font-style: italic; }
+
+  .contact-sub {
+    font-size: 0.9rem;
+    color: var(--smoke);
+    margin-bottom: 3rem;
+    max-width: 450px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .contact-email {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+    color: var(--ember);
+    text-decoration: none;
+    display: inline-block;
+    margin-bottom: 3rem;
+    border-bottom: 1px solid rgba(245,162,58,0.3);
+    padding-bottom: 0.25rem;
+    transition: color 0.2s;
+  }
+  .contact-email:hover { color: var(--lava); }
+
+  .social-links {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 2rem 4rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: rgba(140,130,120,0.5);
+    text-transform: uppercase;
+  }
+
+  /* ── DIVIDER ── */
+  .heat-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--magma), transparent);
+    opacity: 0.2;
+    margin: 0;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 2rem; }
+    nav ul { gap: 1.5rem; }
+
+    #hero { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .hero-content { padding: 8rem 2rem 5rem; justify-content: center; }
+
+    #about, #extra {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+      padding: 5rem 2rem;
+    }
+    .about-left { position: static; }
+
+    section { padding: 5rem 2rem; }
+    #contact { padding: 6rem 2rem; }
+    footer { flex-direction: column; gap: 0.5rem; text-align: center; padding: 1.5rem 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">G.B. Teferi</div>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#research">Research</a></li>
+    <li><a href="#fieldwork">Fieldwork</a></li>
+    <li><a href="#publications">Publications</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Volcanologist &amp; PhD Researcher</div>
+    <h1>Gemechu<br><em>B. Teferi</em></h1>
+    <p class="hero-subtitle">Studying eruption processes and hazards in the Auckland Volcanic Field — where magma, rift tectonics, and urban risk converge.</p>
+    <div class="hero-cta">
+      <a href="#research" class="btn btn-primary">View Research</a>
+      <a href="#publications" class="btn btn-ghost">Publications</a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <!-- Volcano SVG illustration -->
+    <svg class="volcano-svg" viewBox="0 0 400 460" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Glow -->
+      <ellipse cx="200" cy="340" rx="160" ry="50" fill="rgba(200,68,10,0.15)"/>
+
+      <!-- Lava flow left -->
+      <path d="M160 280 Q120 310 80 360 Q60 390 40 420" stroke="rgba(232,98,26,0.5)" stroke-width="8" stroke-linecap="round"/>
+      <path d="M155 290 Q115 320 75 370 Q55 400 35 430" stroke="rgba(245,162,58,0.25)" stroke-width="4" stroke-linecap="round"/>
+
+      <!-- Lava flow right -->
+      <path d="M240 280 Q280 310 320 360 Q340 390 360 420" stroke="rgba(232,98,26,0.5)" stroke-width="8" stroke-linecap="round"/>
+      <path d="M245 290 Q285 320 325 370 Q345 400 365 430" stroke="rgba(245,162,58,0.25)" stroke-width="4" stroke-linecap="round"/>
+
+      <!-- Volcano body -->
+      <path d="M40 420 L160 200 L200 160 L240 200 L360 420 Z" fill="rgba(26,23,20,0.9)" stroke="rgba(200,68,10,0.3)" stroke-width="1.5"/>
+
+      <!-- Volcano shading -->
+      <path d="M200 160 L240 200 L280 260 L260 420 L200 420 Z" fill="rgba(200,68,10,0.06)"/>
+      <path d="M200 160 L160 200 L120 260 L140 420 L200 420 Z" fill="rgba(0,0,0,0.15)"/>
+
+      <!-- Crater rim -->
+      <ellipse cx="200" cy="165" rx="42" ry="14" fill="rgba(26,23,20,1)" stroke="rgba(200,68,10,0.6)" stroke-width="1.5"/>
+
+      <!-- Lava in crater -->
+      <ellipse cx="200" cy="165" rx="28" ry="9" fill="rgba(200,68,10,0.7)"/>
+      <ellipse cx="200" cy="164" rx="16" ry="5" fill="rgba(245,162,58,0.9)"/>
+      <ellipse cx="200" cy="163" rx="8" ry="2.5" fill="#fff5e0"/>
+
+      <!-- Eruption plume -->
+      <path d="M188 155 Q175 130 180 100 Q185 70 170 45 Q160 25 175 10" stroke="rgba(140,130,120,0.5)" stroke-width="14" stroke-linecap="round" fill="none"/>
+      <path d="M200 152 Q200 120 200 88 Q200 58 210 30 Q218 10 205 -5" stroke="rgba(140,130,120,0.45)" stroke-width="18" stroke-linecap="round" fill="none"/>
+      <path d="M212 155 Q225 128 220 98 Q215 68 230 42 Q240 22 225 8" stroke="rgba(140,130,120,0.4)" stroke-width="12" stroke-linecap="round" fill="none"/>
+
+      <!-- Ash particles -->
+      <circle cx="172" cy="80" r="3" fill="rgba(140,130,120,0.4)"/>
+      <circle cx="215" cy="55" r="2" fill="rgba(140,130,120,0.35)"/>
+      <circle cx="235" cy="90" r="2.5" fill="rgba(140,130,120,0.3)"/>
+      <circle cx="165" cy="115" r="2" fill="rgba(140,130,120,0.3)"/>
+      <circle cx="190" cy="40" r="2" fill="rgba(140,130,120,0.25)"/>
+      <circle cx="220" cy="32" r="1.5" fill="rgba(140,130,120,0.3)"/>
+
+      <!-- Ground -->
+      <path d="M20 425 Q100 415 200 420 Q300 425 380 415" stroke="rgba(200,68,10,0.2)" stroke-width="1" fill="none"/>
+      <path d="M0 440 Q100 430 200 436 Q300 442 400 432" stroke="rgba(200,68,10,0.1)" stroke-width="1" fill="none"/>
+
+      <!-- Rock strata -->
+      <path d="M80 360 Q120 355 160 358 Q200 361 240 358 Q280 355 320 360" stroke="rgba(200,68,10,0.15)" stroke-width="1" fill="none"/>
+      <path d="M60 390 Q120 385 180 388 Q240 391 300 388 Q340 385 360 390" stroke="rgba(200,68,10,0.1)" stroke-width="1" fill="none"/>
+    </svg>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-left reveal">
+    <div class="section-label">About</div>
+    <h2>Where fire<br>meets science</h2>
+    <div class="location-tag">
+      <span>◎</span> Auckland, New Zealand
+    </div>
+  </div>
+  <div class="about-text reveal">
+    <p>I am a volcanologist and PhD researcher at the University of Auckland, working on eruption processes and hazards in the Auckland Volcanic Field — a monogenetic field sitting beneath one of Oceania's largest cities.</p>
+    <p>My work sits at the intersection of field volcanology, mineral chemistry, and rift tectonics, shaped by more than a decade of research and teaching experience across Ethiopia, New Zealand, the UK, France, and Spain.</p>
+    <p>My scientific journey began in the Main Ethiopian Rift, where I studied caldera systems, magma pathways, and the structural evolution of active rifts. Over the years, I have worked on diverse volcanic environments — from the explosive silicic systems of Gedemsa and Tullu Moye to the monogenetic fields of Auckland and the 2021 La Palma eruption in the Canary Islands.</p>
+    <p>I am passionate about understanding how volcanoes work, how magma moves, and how communities can better prepare for volcanic hazards. My work combines field mapping, laboratory analysis, and public science communication, with a strong commitment to supporting early-career researchers.</p>
+  </div>
+</section>
+
+<div class="heat-divider"></div>
+
+<!-- RESEARCH -->
+<section id="research">
+  <div class="section-label reveal">Research Areas</div>
+  <h2 class="reveal">Five domains,<br>one planet in motion</h2>
+  <div class="research-grid reveal">
+    <div class="research-card">
+      <span class="card-icon">🌋</span>
+      <h3>Monogenetic Volcanism &amp; the Auckland Volcanic Field</h3>
+      <p>Current PhD research on eruption dynamics, vent processes, and hazard implications in the Auckland Volcanic Field. Investigating how monogenetic volcanoes evolve and what this means for future eruptions in a growing urban region.</p>
+    </div>
+    <div class="research-card">
+      <span class="card-icon">🔥</span>
+      <h3>Caldera Systems &amp; Silicic Volcanism</h3>
+      <p>Examined the eruptive history and stratigraphy of Gedemsa Caldera in the Main Ethiopian Rift, reconstructing explosive eruption sequences, magma evolution, and structural controls.</p>
+    </div>
+    <div class="research-card">
+      <span class="card-icon">🌐</span>
+      <h3>Magma Pathways &amp; Rift Tectonics</h3>
+      <p>Studied how faults, fractures, and rift structures influence magma ascent in the Bora–Baricha–Tullu Moye volcanic system, integrating structural mapping, geochemistry, and geophysical interpretation.</p>
+    </div>
+    <div class="research-card">
+      <span class="card-icon">💨</span>
+      <h3>Volatile Emissions &amp; Geothermal Systems</h3>
+      <p>Soil-flux measurements, fumarole sampling, and volatile-source characterization across the Ethiopian Rift, contributing to geothermal exploration and understanding of magmatic–hydrothermal interactions.</p>
+    </div>
+    <div class="research-card">
+      <span class="card-icon">🔬</span>
+      <h3>Mineral Chemistry &amp; Analytical Petrology</h3>
+      <p>Extensive experience with EMPA, SEM, ICP-OES, ICP-MS, and microthermometry, supporting studies of magma evolution, mineral zoning, and eruption triggers. Research stays at Oxford, St Andrews, and LMV France.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FIELDWORK -->
+<section id="fieldwork">
+  <div class="section-label reveal">Fieldwork</div>
+  <h2 class="reveal">Volcanoes worked<br>across four continents</h2>
+  <div class="field-list reveal">
+    <div class="field-item">
+      <h3>Auckland Volcanic Field, NZ</h3>
+      <p>Field mapping, sampling, and stratigraphic logging across multiple volcanic centers, with a focus on eruption sequences, vent morphology, and hazard-related deposits.</p>
+    </div>
+    <div class="field-item">
+      <h3>Main Ethiopian Rift</h3>
+      <p>Over a decade of field research across Gedemsa, Tullu Moye, Elkere, Hosaina, and other volcanic and tectonic regions — stratigraphic studies, structural mapping, geothermal surveys, and community hazard outreach.</p>
+    </div>
+    <div class="field-item">
+      <h3>Afar Depression</h3>
+      <p>Investigations of fault growth, rift segmentation, and volcanic–tectonic interactions in Dobi and Guma Grabens, including detailed structural mapping and fault characterization.</p>
+    </div>
+    <div class="field-item">
+      <h3>La Palma &amp; Tenerife, Spain</h3>
+      <p>Fieldwork on the 2021 La Palma eruption, including lava-flow surveys, vegetation impacts, and volcanic excursions across the Canary Islands.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PUBLICATIONS -->
+<section id="publications">
+  <div class="section-label reveal">Selected Publications</div>
+  <h2 class="reveal">Peer-reviewed<br>contributions</h2>
+  <div class="pub-list reveal">
+    <div class="pub-item">
+      <div class="pub-year">2026</div>
+      <div>
+        <div class="pub-title">Changing volatile emissions and sources along the Ethiopian Rift</div>
+        <div class="pub-meta">Melaku, A.A., <strong>Teferi, G.B.</strong>, Mihrete, T., Gudbrandsson, S., et al. &nbsp;·&nbsp; <span class="pub-journal">Earth and Planetary Science Letters</span> 676: 119782</div>
+      </div>
+    </div>
+    <div class="pub-item">
+      <div class="pub-year">2024</div>
+      <div>
+        <div class="pub-title">Stratigraphy and eruptive history of Gedemsa caldera volcano, Central Main Ethiopian Rift</div>
+        <div class="pub-meta"><strong>Bedassa, G.</strong>, Ayalew, D., Getaneh, W., Fontijn, K., et al. &nbsp;·&nbsp; <span class="pub-journal">Journal of Volcanology and Geothermal Research</span> 446: 107987</div>
+      </div>
+    </div>
+    <div class="pub-item">
+      <div class="pub-year">2023</div>
+      <div>
+        <div class="pub-title">Structural controls on magma pathways in Bora-Baricha-Tullu Moye (BBTM) volcanic system, Main Ethiopian Rift</div>
+        <div class="pub-meta">Tadesse, A.Z., <strong>Bedassa, G.</strong>, Kervyn, M., Muluneh, A.A., et al. &nbsp;·&nbsp; <span class="pub-journal">Volcanica</span> 6(2): 367–390</div>
+      </div>
+    </div>
+    <div class="pub-item">
+      <div class="pub-year">2023</div>
+      <div>
+        <div class="pub-title">The significance of volcanic segments and rifts in faults characterization within the Amagmatic graben of the Afar Depression, Ethiopia</div>
+        <div class="pub-meta">Demissie, Z.S., <strong>Bedassa, G.</strong>, Ratani, A., Nigussie, W., et al. &nbsp;·&nbsp; <span class="pub-journal">Journal of Structural Geology</span> 174: 104914</div>
+      </div>
+    </div>
+    <div class="pub-item">
+      <div class="pub-year">2019</div>
+      <div>
+        <div class="pub-title">Geochemical and mineralogical evidence for the supergene origin of kaolin deposits — Central Main Ethiopian Rift</div>
+        <div class="pub-meta"><strong>Bedassa, G.</strong>, Getaneh, W., &amp; Hailu, B. &nbsp;·&nbsp; <span class="pub-journal">Journal of African Earth Sciences</span> 149: 143–153</div>
+      </div>
+    </div>
+    <div class="pub-item">
+      <div class="pub-year">2019</div>
+      <div>
+        <div class="pub-title">Data of remote sensing and GIS to demarcate the potential sector of groundwater in Debre Berhan, Amhara region, Ethiopia</div>
+        <div class="pub-meta">Bagyaraj, M., Mengiste, A.T., Gnanachandrasamy, G., &amp; <strong>Gemechu, B.</strong> &nbsp;·&nbsp; <span class="pub-journal">Data in Brief</span> 26: 104542</div>
+      </div>
+    </div>
+    <div class="pub-item">
+      <div class="pub-year">2025</div>
+      <div>
+        <div class="pub-title">Why does Ethiopia have earthquakes and volcanoes? A geologist explains</div>
+        <div class="pub-meta"><strong>Teferi, G.B.</strong> &nbsp;·&nbsp; <span class="pub-journal">Media Publication</span> &nbsp;·&nbsp; March 7, 2025 &nbsp;·&nbsp; doi:10.64628/AAJ.945mv56uw</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEACHING & AWARDS -->
+<section id="extra" style="max-width:1200px;">
+  <div class="reveal">
+    <div class="section-label">Teaching</div>
+    <h2 style="font-size:2rem; margin-bottom:1.5rem;">Academic<br>Experience</h2>
+    <p style="font-size:0.88rem; color:var(--smoke); margin-bottom:1.5rem; max-width:420px;">Undergraduate courses taught at Addis Ababa Science and Technology University and Debre Birhan University, including supervision of research projects and field-based training.</p>
+    <div class="skills-tags">
+      <span class="tag">Volcanology</span>
+      <span class="tag">Igneous Petrology</span>
+      <span class="tag">Structural Geology</span>
+      <span class="tag">Mineralogy</span>
+      <span class="tag">EMPA / SEM</span>
+      <span class="tag">ICP-OES / MS</span>
+      <span class="tag">GIS Mapping</span>
+      <span class="tag">Microthermometry</span>
+    </div>
+  </div>
+
+  <div class="reveal">
+    <div class="section-label">Grants &amp; Awards</div>
+    <h2 style="font-size:2rem; margin-bottom:1.5rem;">Recognition</h2>
+    <div class="award-item">
+      <h4>"Fire of Love" Scholarship</h4>
+      <p class="award-amount">USD 5,000</p>
+      <p>Research grant — Laboratoire Magmas et Volcans, France (2024)</p>
+    </div>
+    <div class="award-item">
+      <h4>SIDA Research Scholarship</h4>
+      <p class="award-amount">€3,000</p>
+      <p>Research stays at University of Oxford and University of St Andrews (2023)</p>
+    </div>
+    <div class="award-item">
+      <h4>GeoTenerife Scholar</h4>
+      <p>Field research on the 2021 La Palma eruption, Canary Islands (2022)</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" style="max-width:100%">
+  <div class="section-label reveal" style="justify-content:center">Contact</div>
+  <h2 class="contact-title reveal">Let's talk<br><em>volcanoes</em></h2>
+  <p class="contact-sub reveal">Open to collaborations, field partnerships, early-career mentorship, and public science communication.</p>
+  <a href="mailto:gemechu.teferi@auckland.ac.nz" class="contact-email reveal">gemechu.teferi@auckland.ac.nz</a>
+  <div class="social-links reveal">
+    <a href="https://orcid.org" target="_blank" class="btn btn-ghost">ORCID</a>
+    <a href="https://scholar.google.com" target="_blank" class="btn btn-ghost">Google Scholar</a>
+    <a href="https://researchgate.net" target="_blank" class="btn btn-ghost">ResearchGate</a>
+    <a href="https://linkedin.com" target="_blank" class="btn btn-ghost">LinkedIn</a>
+    <a href="#" class="btn btn-primary">Download CV</a>
+  </div>
+</section>
+
+<footer>
+  <span>© 2025 Gemechu B. Teferi</span>
+  <span>University of Auckland &nbsp;·&nbsp; School of Environment</span>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(r => io.observe(r));
+
+  // Stagger children of grids/lists
+  document.querySelectorAll('.research-grid, .field-list, .pub-list, .social-links').forEach(parent => {
+    [...parent.children].forEach((child, i) => {
+      child.style.transitionDelay = `${i * 0.08}s`;
+    });
+  });
+</script>
+</body>
+</html>
